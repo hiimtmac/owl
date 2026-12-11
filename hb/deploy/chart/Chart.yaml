@@ -1,0 +1,8 @@
+apiVersion: v2
+name: owl-server
+description: Owl notification server (tailnet node, APNs/FCM delivery)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+sources:
+  - https://github.com/hiimtmac/owl

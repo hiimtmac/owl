@@ -1,0 +1,8 @@
+apiVersion: v2
+name: owl-web
+description: Owl web client (static site that joins the tailnet from the browser)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+sources:
+  - https://github.com/hiimtmac/owl

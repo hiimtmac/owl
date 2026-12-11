@@ -1,0 +1,13 @@
+**
+!hb/
+!hb/Package.*
+!hb/Sources/
+!hb/Sources/**
+!shared/
+!shared/Package.*
+!shared/Sources/
+!shared/Sources/**
+!hb/Tests/
+!hb/Tests/**
+!shared/Tests/
+!shared/Tests/**

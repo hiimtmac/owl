@@ -1,0 +1,7 @@
+<resources>
+    <!-- Follows the system's dark mode so the window behind Compose matches before it draws. -->
+    <style name="Theme.Owl" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>

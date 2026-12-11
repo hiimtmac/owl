@@ -1,0 +1,118 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: owl-server
+  namespace: {{ .Release.Namespace }}
+spec:
+  # One instance only: a second pod would run the same tailnet identity.
+  # Recreate stops the old pod first — RWO alone doesn't prevent overlap when
+  # both land on the same node
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: owl-server
+  template:
+    metadata:
+      labels:
+        app: owl-server
+      annotations:
+        # Roll the pod when the auth key, .p8 or FCM credentials change
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      automountServiceAccountToken: false
+      # Graceful shutdown stops listeners, drains requests and closes SQLite
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: owl-server
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            - --state-directory=/var/lib/owl
+            {{- $server := required "owl.server is required" .Values.owl.server }}
+            - --hostname={{ splitList "." $server | first }}
+            {{- range .Values.tailnet.tags }}
+            - --tag={{ . }}
+            {{- end }}
+            {{- /* owl-server only accepts *.ts.net names; a Headscale name falls back to the node's first cert domain */}}
+            {{- if hasSuffix ".ts.net" $server }}
+            - --dns-name={{ $server }}
+            {{- end }}
+            {{- with .Values.owl.controlURL }}
+            - --control-url={{ . }}
+            {{- end }}
+            - --capability={{ .Values.tailnet.capability }}
+            - --auth-key-file=/run/secrets/owl/authkey
+            {{- if .Values.apns.dryRun }}
+            - --apns-dry-run
+            {{- else }}
+            - --apns-key-file=/run/secrets/owl/AuthKey.p8
+            - --apns-key-id={{ required "apns.keyID is required (or set apns.dryRun)" .Values.apns.keyID }}
+            - --apns-team-id={{ required "apns.teamID is required (or set apns.dryRun)" .Values.apns.teamID }}
+            - --apns-topic={{ required "apns.topic is required" .Values.apns.topic }}
+            {{- end }}
+            {{- with .Values.fcm.projectID }}
+            - --fcm-project-id={{ . }}
+            - --fcm-credentials-file=/run/secrets/owl/fcm-service-account.json
+            {{- end }}
+            - --probe-port={{ .Values.probePort }}
+            - --log-level={{ .Values.logLevel }}
+          ports:
+            - containerPort: {{ .Values.probePort }}
+          # Liveness only checks the process; Apple or control-plane outages
+          # fail readiness instead, so they never cause a restart loop
+          startupProbe:
+            httpGet:
+              path: /livez
+              port: {{ .Values.probePort }}
+            periodSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: {{ .Values.probePort }}
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: {{ .Values.probePort }}
+            periodSeconds: 20
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: state
+              mountPath: /var/lib/owl
+            - name: tmp
+              mountPath: /tmp
+            - name: secrets
+              mountPath: /run/secrets/owl
+              readOnly: true
+      volumes:
+        - name: state
+          persistentVolumeClaim:
+            claimName: owl-server-state
+        - name: tmp
+          emptyDir: {}
+        - name: secrets
+          secret:
+            secretName: owl-server
+            defaultMode: 0400

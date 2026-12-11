@@ -1,0 +1,46 @@
+{
+  "name": "Owl",
+  "image": "swift:6.4",
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2.7.2": {
+      "installZsh": "false",
+      "username": "vscode",
+      "upgradePackages": "false"
+    },
+    "ghcr.io/devcontainers/features/git:1": {
+      "version": "os-provided",
+      "ppa": "false"
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "24"
+    },
+    "ghcr.io/hiimtmac/devcontainer-features/claude-code:1": {},
+    "ghcr.io/hiimtmac/devcontainer-features/grok-build:1": {}
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "lldb.library": "/usr/lib/liblldb.so",
+        "swift.disableAutoResolve": false,
+        "swift.autoGenerateLaunchConfigurations": true,
+        "swift.disableSwiftPackageManagerIntegration": false
+      },
+      "extensions": [
+        "swiftlang.swift-vscode",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "anthropic.claude-code"
+      ]
+    }
+  },
+
+  "mounts": [
+    "source=claude-code-config-${devcontainerId},target=/root/.claude,type=volume",
+    "source=grok-build-config-${devcontainerId},target=/root/.grok,type=volume"
+  ],
+
+  "remoteUser": "root",
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/root/.claude"
+  }
+}

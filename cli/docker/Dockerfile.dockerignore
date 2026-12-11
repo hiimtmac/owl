@@ -1,0 +1,13 @@
+**
+!shared/
+!shared/Package.*
+!shared/Sources/
+!shared/Sources/**
+!shared/Tests/
+!shared/Tests/**
+!cli/
+!cli/Package.*
+!cli/Sources/
+!cli/Sources/**
+!cli/Tests/
+!cli/Tests/**

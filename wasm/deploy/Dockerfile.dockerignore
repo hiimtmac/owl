@@ -1,0 +1,17 @@
+**
+!shared/
+!shared/Package.*
+!shared/Sources/
+!shared/Sources/**
+!shared/Tests/
+!shared/Tests/**
+!wasm/
+!wasm/Package.*
+!wasm/Sources/
+!wasm/Sources/**
+!wasm/web/
+!wasm/web/index.html
+!wasm/web/config.js
+!wasm/deploy/
+!wasm/deploy/nginx.conf
+!wasm/deploy/compress.mjs

@@ -1,0 +1,4 @@
+# ~/.codex/config.toml
+# Codex runs this program after each turn and appends the JSON payload as the last argument,
+# so no shell quoting is involved. The turn ID becomes the request ID, deduplicating retries.
+notify = ["owl", "hook", "codex"]

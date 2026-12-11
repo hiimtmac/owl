@@ -1,0 +1,25 @@
+// Owl build configuration. Copy values for your deployment here (or into a local
+// Owl.local.xcconfig included below) rather than editing the project file.
+
+// The Owl server's MagicDNS host. The app's default API URL is https://$(OWL_SERVER_HOST);
+// users can override it in Settings. (xcconfig treats "//" as a comment, so only the host
+// is configured here.)
+OWL_SERVER_HOST = owl.example.ts.net
+
+// The app's bundle ID: also the APNs topic the server's --apns-topic must match. The app uses
+// it as PRODUCT_BUNDLE_IDENTIFIER and the notification service and content extensions append
+// .NotificationService and .NotificationContent.
+OWL_BUNDLE_IDENTIFIER = com.example.owl
+
+// The App Group the app and its extensions share for local history. Register it in the
+// developer portal and enable it for all three bundle IDs.
+OWL_APP_GROUP = group.$(OWL_BUNDLE_IDENTIFIER)
+
+// Debug builds register sandbox APNs tokens; Release (TestFlight/App Store) builds production.
+OWL_APNS_ENVIRONMENT = production
+OWL_APNS_ENVIRONMENT[config=Debug] = development
+
+// Your Apple developer team.
+DEVELOPMENT_TEAM =
+
+#include? "Owl.local.xcconfig"

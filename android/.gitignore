@@ -1,0 +1,12 @@
+.build/
+.gradle/
+.kotlin/
+build/
+__pycache__/
+local.properties
+Owl.local.properties
+google-services.json
+*.jks
+*.keystore
+.idea/
+app/libs/

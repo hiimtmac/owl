@@ -1,0 +1,58 @@
+image:
+  repository: ghcr.io/hiimtmac/owl-server
+  tag: "" # Defaults to the chart's appVersion
+  pullPolicy: IfNotPresent
+
+# Names of existing kubernetes.io/dockerconfigjson secrets, e.g.
+# [{name: ghcr-pull}]. The chart never creates registry credentials
+imagePullSecrets: []
+
+# Shared with the owl-web chart, so deployers can keep these in one file
+owl:
+  # The server's full MagicDNS name (e.g. owl.example.ts.net). The node
+  # registers as its first label and requests a cert for exactly this name
+  server: ""
+  # Self-hosted control server (e.g. Headscale); empty uses Tailscale
+  controlURL: ""
+
+probePort: 8081
+logLevel: info
+
+# Owl is its own tailnet node (userspace) and terminates TLS itself, so
+# there's no Service or Ingress
+tailnet:
+  # Auth key must be allowed to use these (tagOwners in the tailnet policy)
+  tags: ["tag:owl-server"]
+  # App capability the tailnet policy grants Owl actions under
+  capability: owl.server/cap/notifications
+
+tailscale:
+  # Only read until the first successful enrollment; state persists on the PVC
+  authKey: ""
+
+apns:
+  dryRun: false # Records pushes as accepted without contacting Apple
+  keyID: ""
+  teamID: ""
+  topic: "" # The iOS app's bundle ID
+  privateKey: "" # Contents of AuthKey_<KEYID>.p8
+
+# Empty projectID disables FCM; when set, serviceAccount must hold the
+# Google service-account JSON
+fcm:
+  projectID: ""
+  serviceAccount: ""
+
+# Node identity, TLS cert cache and SQLite on one volume. Must never be shared
+# by two processes, hence replicas: 1 + Recreate
+persistence:
+  state:
+    storage: 1Gi
+    storageClass: "" # Empty uses the cluster's default StorageClass
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 96Mi
+  limits:
+    memory: 384Mi

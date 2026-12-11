@@ -1,0 +1,40 @@
+image:
+  repository: ghcr.io/hiimtmac/owl-web
+  tag: "" # Defaults to the chart's appVersion
+  pullPolicy: IfNotPresent
+
+# Names of existing kubernetes.io/dockerconfigjson secrets, e.g.
+# [{name: ghcr-pull}]. The chart never creates registry credentials
+imagePullSecrets: []
+
+# Shared with the owl-server chart. Rendered into config.js: the page starts
+# its own ephemeral tailnet node in the browser and connects to owl.server
+owl:
+  server: ""
+  controlURL: ""
+
+# Rendered into config.js, mounted over the image's default — changing these
+# needs no rebuild
+config:
+  # Hostname each browser node registers as
+  hostname: owl-web
+
+port: 8080 # nginx-unprivileged listen port inside the image
+
+service:
+  port: 80
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  host: ""
+  tlsSecretName: "" # Empty = no TLS block
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    cpu: 200m
+    memory: 64Mi
