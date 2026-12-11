@@ -3,8 +3,8 @@ image:
   tag: "" # Defaults to the chart's appVersion
   pullPolicy: IfNotPresent
 
-# Names of existing kubernetes.io/dockerconfigjson secrets, e.g.
-# [{name: ghcr-pull}]. The chart never creates registry credentials
+# Names of existing kubernetes.io/dockerconfigjson secrets, for a private mirror
+# of the image; the published images are public. The chart never creates registry credentials
 imagePullSecrets: []
 
 # Shared with the owl-web chart, so deployers can keep these in one file

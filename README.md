@@ -229,26 +229,23 @@ The image build uses Docker BuildKit with named build contexts.
 make -C hb login                # once
 make -C hb push TAG=0.1.0       # linux/amd64 + linux/arm64 via the multi-arch buildx builder
 
-# Complete "Releases and private GHCR access" below first: namespace owl + ghcr-pull.
-kubectl --namespace owl create secret generic owl-tailscale --from-file=authkey=./owl-authkey
-kubectl --namespace owl create secret generic owl-apns --from-file=AuthKey.p8=./AuthKey_ABC123.p8
-helm upgrade --install owl hb/deploy/helm/owl --namespace owl \
-  --values hb/deploy/helm/cluster-values.example.yaml \
-  --set image.tag=0.1.0 --set apns.keyID=ABC123 --set apns.teamID=TEAM123 \
-  --set apns.topic=com.example.owl --set tailnet.capability=owl.example.com/cap/notifications
+# The chart renders its own Secret from these values; keep them out of shell history and
+# version control (a values file outside the repo, or --set-file as here).
+helm upgrade --install owl-server hb/deploy/chart --namespace owl --create-namespace \
+  --set owl.server=owl.example.ts.net \
+  --set tailnet.capability=owl.example.com/cap/notifications \
+  --set-file tailscale.authKey=./owl-authkey \
+  --set apns.keyID=ABC123 --set apns.teamID=TEAM123 --set apns.topic=com.example.owl \
+  --set-file apns.privateKey=./AuthKey_ABC123.p8
 ```
 
-To enable FCM in Helm, create the credentials Secret and pass `--set fcm.projectID=PROJECT` to the upgrade command.
-
-```sh
-kubectl --namespace owl create secret generic owl-fcm --from-file=service-account.json=./service-account.json
-```
+To enable FCM, add `--set fcm.projectID=PROJECT --set-file fcm.serviceAccount=./service-account.json` to the upgrade command. See [`hb/deploy/chart/values.yaml`](hb/deploy/chart/values.yaml) for every setting.
 
 The two-stage image follows [Hummingbird's template](https://github.com/hummingbird-project/template/blob/main/Dockerfile): a pinned Swift builder cross-compiles a fully static (musl) executable for each target architecture with the Static Linux SDK, so the multi-architecture build needs no emulation, and stages it with SwiftPM resources and the static backtracer when the SDK provides one; an Ubuntu runtime contains CA certificates and timezone data, runs as UID/GID 10001, and keeps application files read-only. The persistent state stays in `/var/lib/owl`. Owl uses the default allocator; the template's optional jemalloc substitution has not been adopted without measurements.
 
 The chart runs one replica with `Recreate` updates on a `ReadWriteOnce` claim, which is kept on uninstall. It runs as a non-root user with a read-only root filesystem, uses your configured image pull secrets when needed, and defines liveness, readiness and startup probes. There is no Service: clients reach Owl over the tailnet. The auth-key Secret is optional after the first enrollment.
 
-### Releases and private GHCR access
+### Releases
 
 Run the commands below from the Owl checkout unless a command specifies another directory.
 
@@ -257,51 +254,29 @@ Release the components together with one Git tag, `vMAJOR.MINOR.PATCH`, from the
 | Artifact                                  | Location for `v0.1.0`                                                                                                 |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | Server image (Linux amd64/arm64 manifest) | `ghcr.io/hiimtmac/owl-server:0.1.0`                                                                                   |
-| Helm chart                                | `oci://ghcr.io/hiimtmac/charts/owl`, version `0.1.0`, appVersion `0.1.0`                                              |
+| Web image (Linux amd64/arm64 manifest)    | `ghcr.io/hiimtmac/owl-web:0.1.0`                                                                                      |
+| Helm charts                               | `oci://ghcr.io/hiimtmac/charts/owl-server` and `…/owl-web`, version `0.1.0`, appVersion `0.1.0`                       |
 | CLI installers and archives               | GitHub Release `v0.1.0`: macOS universal `.pkg`/`.tar.gz`, Linux x86_64 and aarch64 `.tar.gz`, plus SHA-256 checksums |
 
-Keep the chart source in this repo, and publish its package to GHCR alongside the image. Chart `appVersion` supplies the default image tag; a cluster can override the image with an immutable digest. Keep storage class, pull-secret names and APNs/tailnet settings in your cluster configuration. The chart needs no cluster credentials to package. Actual secret material belongs in Kubernetes Secrets, never chart values.
+The images and charts are public, so installing needs no registry credentials. Keep the chart sources in this repo, and publish their packages to GHCR alongside the images. Chart `appVersion` supplies the default image tag; a cluster can override the image with an immutable digest. Keep storage class and APNs/tailnet settings in your cluster configuration. The charts need no cluster credentials to package. The server chart renders its Secret from `tailscale.authKey`, `apns.privateKey` and `fcm.serviceAccount`, so keep those values in a file outside version control.
 
-A future release workflow in the standalone Owl repo can authenticate to GHCR with its built-in `GITHUB_TOKEN`, with `contents: read` and `packages: write` permissions. Use `contents: write` in the job that creates the GitHub Release and uploads CLI files. Link both GHCR packages to the Owl repository and keep their visibility private. If a package was created outside that workflow, grant the repository Actions access in its package settings. The Dockerfile already identifies the source repository through its OCI label. A Git tag alone does not publish these artifacts; automation must build, package and push them. No release workflow is enabled in the Owl checkout.
+A future release workflow in the standalone Owl repo can authenticate to GHCR with its built-in `GITHUB_TOKEN`, with `contents: read` and `packages: write` permissions. Use `contents: write` in the job that creates the GitHub Release and uploads CLI files. Link the GHCR packages to the Owl repository. If a package was created outside that workflow, grant the repository Actions access in its package settings. The Dockerfile already identifies the source repository through its OCI label. A Git tag alone does not publish these artifacts; automation must build, package and push them. No release workflow is enabled in the Owl checkout.
 
-Helm supports [OCI registries](https://helm.sh/docs/topics/registries/), including GHCR. After authenticating with a publishing credential, a release job can run:
-
-```sh
-helm package hb/deploy/helm/owl --version 0.1.0 --app-version 0.1.0 \
-  --destination /tmp/owl-chart
-helm push /tmp/owl-chart/owl-0.1.0.tgz oci://ghcr.io/hiimtmac/charts
-```
-
-For manual installation, create a classic PAT with `read:packages` on an account that can read both private packages. The short-lived Actions token is not a cluster pull credential. Helm downloads the chart using workstation credentials; the Kubernetes kubelet downloads the image using a namespaced image-pull secret. They authenticate separately even when you use the same read-only PAT.
+Helm supports [OCI registries](https://helm.sh/docs/topics/registries/), including GHCR. After authenticating with a publishing credential (`helm registry login ghcr.io`), a release can run:
 
 ```sh
-# Read the PAT without echoing it or placing it in shell history.
-read -rs GHCR_READ_TOKEN
-printf '%s' "$GHCR_READ_TOKEN" | helm registry login ghcr.io \
-  --username hiimtmac --password-stdin
-
-kubectl create namespace owl --dry-run=client -o yaml | kubectl apply -f -
-# Isolated Docker config: no credential helper and no token on a command line.
-(
-  registry_config=$(mktemp -d)
-  trap 'rm -rf "$registry_config"' EXIT
-  printf '%s' "$GHCR_READ_TOKEN" | docker --config "$registry_config" login ghcr.io \
-    --username hiimtmac --password-stdin
-  kubectl --namespace owl create secret generic ghcr-pull \
-    --type=kubernetes.io/dockerconfigjson \
-    --from-file=.dockerconfigjson="$registry_config/config.json" \
-    --dry-run=client -o yaml | kubectl apply -f -
-)
-unset GHCR_READ_TOKEN
-
-# Copy/edit the example in your cluster repo; set APNs and tailnet fields and create
-# the referenced owl-apns/owl-tailscale Secrets before installation.
-cp hb/deploy/helm/cluster-values.example.yaml cluster-values.yaml
-helm upgrade --install owl oci://ghcr.io/hiimtmac/charts/owl \
-  --namespace owl --version 0.1.0 --values cluster-values.yaml
+make -C hb chart-push CHART_VERSION=0.1.0     # owl-server
+make -C wasm chart-push CHART_VERSION=0.1.0   # owl-web
 ```
 
-The example selects Longhorn and `imagePullSecrets: [{name: ghcr-pull}]`. The Secret must exist in the same namespace as Owl. On updates, select the new chart version; its appVersion selects the matching server image. When renewing the PAT, repeat both registry-login and pull-secret steps. These are manual publishing/deployment recipes; this review has not pushed packages or changed a cluster.
+Installing from GHCR needs no login:
+
+```sh
+helm upgrade --install owl-server oci://ghcr.io/hiimtmac/charts/owl-server \
+  --namespace owl --create-namespace --version 0.1.0 --values cluster-values.yaml
+```
+
+`cluster-values.yaml` lives in your cluster configuration and sets the values shown under [Container and Helm](#container-and-helm). On updates, select the new chart version; its appVersion selects the matching image. Both charts pull with `IfNotPresent`, so if you ever republish an existing tag, upgrade once with `--set image.pullPolicy=Always` so nodes fetch it.
 
 ## 3. CLI (`cli`)
 
@@ -402,7 +377,7 @@ Build, configuration and HTTPS deployment: [`wasm/README.md`](wasm/README.md).
 
 ## Local trial
 
-Nothing is installed. [`hb/Makefile`](hb/Makefile) builds the server image and pushes it to GHCR; the root [`Makefile`](Makefile) builds the CLI and runs all the tests. `make help` in either directory lists its targets.
+Nothing is installed. [`hb/Makefile`](hb/Makefile) builds the server image and pushes it to GHCR; [`cli/Makefile`](cli/Makefile) packages the CLI releases. `make help` in either directory lists its targets.
 
 ```sh
 make -C hb build TAG=0.1.0          # ghcr.io/hiimtmac/owl-server:0.1.0

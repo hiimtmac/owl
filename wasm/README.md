@@ -56,22 +56,25 @@ The site is plain HTML, JavaScript and Wasm, independent of the build host's OS 
 
 ## Deploy over HTTPS
 
-Any static host works if it serves `.wasm` as `application/wasm` over HTTPS. The page needs a secure context. [`deploy/`](deploy) has an nginx setup for ingress-nginx with cert-manager:
+Any static host works if it serves `.wasm` as `application/wasm` over HTTPS. The page needs a secure context. [`deploy/`](deploy) has the nginx image and a Helm chart for ingress-nginx with cert-manager:
 
 ```sh
-make login                    # once, as for hb
+make login                    # once, as for hb (publishing only)
 make push TAG=0.1.0           # ghcr.io/hiimtmac/owl-web:0.1.0, linux/amd64 + linux/arm64
-# Edit deploy/kubernetes.yaml: host, cluster issuer, image tag, and config.js's server.
-# The ghcr-pull Secret in namespace owl (top-level README) lets the cluster pull the private image.
-kubectl apply -n owl -f deploy/kubernetes.yaml
+helm upgrade --install owl-web oci://ghcr.io/hiimtmac/charts/owl-web --version 0.1.0 \
+  --namespace owl --create-namespace \
+  --set owl.server=owl.example.ts.net \
+  --set ingress.enabled=true --set ingress.className=nginx --set ingress.host=owl.example.com \
+  --set ingress.tlsSecretName=owl-web-tls \
+  --set-json 'ingress.annotations={"cert-manager.io/cluster-issuer":"letsencrypt"}'
 ```
 
 - [`deploy/nginx.conf`](deploy/nginx.conf) declares `application/wasm`. It serves the precompressed `.gz` with `gzip_static`, or `.br` with `brotli_static` if `ngx_brotli` is installed, keeping the `application/wasm` type. It revalidates every file, since names are not content-hashed, and sets basic security headers. It also documents a Content-Security-Policy to enable after you verify it in a browser.
 - [`deploy/Dockerfile`](deploy/Dockerfile) builds the site, then serves it with `nginx-unprivileged`, which runs as uid 101 on port 8080 and works with a read-only root filesystem.
-- [`deploy/kubernetes.yaml`](deploy/kubernetes.yaml) contains:
+- [`deploy/chart`](deploy/chart) contains:
   - a ConfigMap whose `config.js` is mounted over the image's default, so changing HB's name needs no rebuild;
-  - a two-replica Deployment and a Service;
-  - an Ingress with `ingressClassName: nginx`, a `cert-manager.io/cluster-issuer` annotation, a TLS secret and a forced HTTPS redirect.
+  - a Deployment and a Service;
+  - an optional Ingress (`ingress.enabled`) with your class, annotations such as `cert-manager.io/cluster-issuer`, host and TLS secret. See [`deploy/chart/values.yaml`](deploy/chart/values.yaml).
 
 The page is the only public piece. HB keeps its tailnet-only listener, and the page does not need HB to be reachable from the cluster or the internet.
 

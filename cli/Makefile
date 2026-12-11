@@ -19,6 +19,13 @@ DOCKER ?= docker
 OUTPUT_DIRECTORY ?= .build/distribution
 STAGING := .build/staging
 
+# Signing and notarization settings for `make macos`; set them in the untracked local.mk
+# (copy local.mk.example) or on the command line.
+-include $(CLI_ROOT)/local.mk
+PACKAGE_ID ?=
+TEAM_NAME ?=
+TEAM_ID ?=
+NOTARY_PROFILE ?=
 APPLICATION_IDENTITY ?= Developer ID Application: $(TEAM_NAME) ($(TEAM_ID))
 INSTALLER_IDENTITY ?= Developer ID Installer: $(TEAM_NAME) ($(TEAM_ID))
 
@@ -56,6 +63,7 @@ check-version:
 
 macos: check-version
 	@: $(if $(filter Darwin,$(shell uname -s)),,$(error macos packaging requires macOS))
+	@: $(if $(and $(PACKAGE_ID),$(TEAM_NAME),$(TEAM_ID),$(NOTARY_PROFILE)),,$(error set PACKAGE_ID, TEAM_NAME, TEAM_ID and NOTARY_PROFILE in cli/local.mk))
 	@echo "Building macos..."
 	$(SWIFT_RELEASE) $(MACOS_ARCHS)
 	$(call stage,$(MACOS_BIN_PATH),$(STAGING)/macos)
