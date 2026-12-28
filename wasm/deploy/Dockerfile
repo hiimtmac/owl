@@ -8,13 +8,13 @@
 # The site is plain HTML, JavaScript and Wasm, so the build stages run once on the build host's
 # own platform ($BUILDPLATFORM) and only the small nginx stage differs per architecture.
 
-ARG SWIFT_VERSION=6.4.3
+ARG SWIFT_VERSION=6.4.4
 
 FROM --platform=$BUILDPLATFORM node:24-bookworm-slim AS node
 
 FROM --platform=$BUILDPLATFORM swift:${SWIFT_VERSION}-noble AS build
 ARG SWIFT_VERSION
-ARG SWIFT_WASM_SDK_CHECKSUM=5f24408dc9737ce4cb23b7e3ed4306cabfa02cc02f22ab260b14579b955d4b12
+ARG SWIFT_WASM_SDK_CHECKSUM=01e9c7af493f398d545050d5279901fff0fd9f3d0bd2fb345fd5ea862063a734
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
 RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm

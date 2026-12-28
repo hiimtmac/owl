@@ -83,14 +83,23 @@ package struct HTTPSService: Service {
 		} else {
 			certificate = try await ManagedCertificate(node: node, storageDirectory: certificateDirectory)
 		}
-		let handler = try HTTPConnectionHandler(
-			responder: responder,
-			transportSecurity: .managed(certificate)
-		)
 		let me = try await node.selfNode()
-		let endpoints = [me.ipv4Address, me.ipv6Address].compactMap(\.self).map {
-			SocketEndpoint(address: $0, port: 443)
-		}
+		let addressCount = [me.ipv4Address, me.ipv6Address].compactMap(\.self).count
+		guard addressCount > 0 else { throw HTTPSFailure.listenersEnded }
+		let listeners = ListenerReadiness(count: addressCount, readiness: readiness)
+		// The tailnet server listens on each of the node's addresses and waits for the
+		// certificate's first issue before binding.
+		let app = Application(
+			responder: responder,
+			server: try .tailscale(
+				node: node,
+				port: 443,
+				transportSecurity: .managed(certificate),
+				onListening: { _ in await listeners.didBind() }
+			),
+			eventLoopGroupProvider: .shared(loops),
+			logger: logger
+		)
 		defer { readiness.serving(false, problem: "HTTPS stopped") }
 		try await withThrowingTaskGroup(of: Void.self) { tasks in
 			defer { tasks.cancelAll() }
@@ -98,17 +107,11 @@ package struct HTTPSService: Service {
 				try await certificate.run()
 				throw HTTPSFailure.certificateServiceEnded
 			}
-			let listeners = ListenerReadiness(count: endpoints.count, readiness: readiness)
-			guard !endpoints.isEmpty else { throw HTTPSFailure.listenersEnded }
-			for endpoint in endpoints {
-				tasks.addTask {
-					try await HTTPServer(at: endpoint, handler: handler).run(node: node, on: loops) { _ in
-						await listeners.didBind()
-					}
-					throw HTTPSFailure.listenersEnded
-				}
+			tasks.addTask {
+				try await app.run()
+				throw HTTPSFailure.listenersEnded
 			}
-			// Every long-running child ending terminates this generation.
+			// Either long-running child ending terminates this generation.
 			while try await tasks.next() != nil {}
 			throw HTTPSFailure.listenersEnded
 		}

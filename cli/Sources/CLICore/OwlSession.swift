@@ -100,6 +100,9 @@ package struct OwlSession: Sendable {
 			guard case .interactive(let report) = login else { throw CLIFailure.notLoggedIn }
 			await report(.visit(url))
 			try await waitForAuthorization(node)
+		case .keyExpired:
+			// The next start registers a new key, which needs a fresh login.
+			throw CLIFailure.keyExpired
 		}
 		if !paths.isEnrolled { try paths.markEnrolled() }
 	}

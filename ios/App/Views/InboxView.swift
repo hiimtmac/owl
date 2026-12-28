@@ -1,5 +1,6 @@
 import OwlCore
 import OwlHistory
+import OwlMarkdown
 import SwiftUI
 
 /// This device's history, read from local storage. It needs no connection to Owl.
@@ -79,7 +80,7 @@ struct NotificationRow: View {
 					.foregroundStyle(.secondary)
 			}
 			if let subtitle = entry.subtitle { Text(subtitle).font(.subheadline) }
-			if let body = entry.body { Text(body).lineLimit(2) }
+			if let body = entry.body { Text(MarkdownDocument(parsing: body).plainText).lineLimit(2) }
 			Text(
 				[entry.origin?.agent, entry.origin?.project, entry.origin?.machine]
 					.compactMap(\.self).joined(separator: " · ")

@@ -1,19 +1,32 @@
 import OwlCore
 import OwlHistory
+import OwlMarkdown
 import SwiftUI
 import UIKit
 
-/// Finds the entry in local history, for a list row or a push tap.
+/// Finds the entry in local history, for a list row or a push tap. The toolbar's arrows move to
+/// the newer or older entry in the inbox's order in place, like Mail, so the list is not lost.
 struct NotificationDetailLoader: View {
 	let model: AppModel
-	let id: String
+	@State private var id: String
 	@State private var entry: HistoryEntry?
 	@State private var loaded = false
+
+	init(model: AppModel, id: String) {
+		self.model = model
+		_id = State(initialValue: id)
+	}
+
+	private struct LoadKey: Equatable {
+		var id: String
+		var count: Int
+	}
 
 	var body: some View {
 		Group {
 			if let entry {
-				NotificationDetailView(entry: entry)
+				// A new identity per entry, so moving to another starts at the top.
+				NotificationDetailView(entry: entry).id(entry.id)
 			} else if loaded {
 				ContentUnavailableView(
 					"Not in this phone's history",
@@ -24,10 +37,28 @@ struct NotificationDetailLoader: View {
 				ProgressView()
 			}
 		}
-		.task(id: model.inbox.count) {
+		.toolbar {
+			let index = model.inbox.firstIndex { $0.id == id }
+			ToolbarItemGroup(placement: .topBarTrailing) {
+				Button("Newer", systemImage: "chevron.up") {
+					if let index { show(model.inbox[index - 1]) }
+				}
+				.disabled(index.map { $0 == 0 } ?? true)
+				Button("Older", systemImage: "chevron.down") {
+					if let index { show(model.inbox[index + 1]) }
+				}
+				.disabled(index.map { $0 == model.inbox.count - 1 } ?? true)
+			}
+		}
+		.task(id: LoadKey(id: id, count: model.inbox.count)) {
 			entry = await model.entry(id: id)
 			loaded = true
 		}
+	}
+
+	private func show(_ neighbor: HistoryEntry) {
+		id = neighbor.id
+		entry = neighbor
 	}
 }
 
@@ -39,7 +70,7 @@ struct NotificationDetailView: View {
 		List {
 			Section {
 				if let subtitle = entry.subtitle { Text(subtitle).font(.headline) }
-				if let body = entry.body { Text(body).textSelection(.enabled) }
+				if let body = entry.body { MarkdownView(body).textSelection(.enabled) }
 				if let link = entry.url.flatMap(URL.init(string:)) {
 					Button {
 						openURL(link)
@@ -113,5 +144,36 @@ extension HistoryEntry.Source {
 		case .notificationCenter: "Notification Center"
 		case .action: "A notification action"
 		}
+	}
+}
+
+#Preview("Markdown body") {
+	NavigationStack {
+		NotificationDetailView(
+			entry: HistoryEntry(
+				id: "preview",
+				title: "Claude finished",
+				subtitle: "api · migration",
+				body: """
+					## Migration done
+
+					Moved **3 services** to the new queue.
+
+					| Service | Result |
+					| :------ | :----: |
+					| api | ✅ pass |
+					| billing-worker | ⚠️ retried |
+
+					- [x] Run migrations
+					- [ ] Remove the old consumer
+					""",
+				url: "https://example.com/pr/42",
+				origin: NotificationOrigin(machine: "build", project: "api", agent: "claude", session: "a1b2"),
+				ssh: SSHContext(host: "build.example.ts.net", user: "taylor", port: 2222, tmuxSession: "agent"),
+				sentAt: .now.addingTimeInterval(-90),
+				receivedAt: .now.addingTimeInterval(-88),
+				source: .serviceExtension
+			)
+		)
 	}
 }

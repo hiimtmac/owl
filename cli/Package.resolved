@@ -1,5 +1,5 @@
 {
-  "originHash" : "af2479f3f387a64309927320d8973eebae2fda051b1be8f78b02b4064f859145",
+  "originHash" : "0f3804babb04214dcbaf2807206b7a2766c0a8c43cab245ad24ad1cfdbdc5c4d",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -60,8 +60,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-certificates.git",
       "state" : {
-        "revision" : "64101f4859486cba9480e325a1faeac9343a1300",
-        "version" : "1.22.0"
+        "revision" : "a102c24bf341dccda049ee9123036bd6331c30c4",
+        "version" : "1.23.1"
       }
     },
     {
@@ -195,8 +195,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/hiimtmac/swift-serialization.git",
       "state" : {
-        "revision" : "21eebe8f98f294195d1cb7e183b49679a2702ae0",
-        "version" : "0.1.4"
+        "revision" : "347f4ffe7c3e7626bac8c6420b61c0a73bc0dd98",
+        "version" : "0.1.8"
       }
     },
     {
@@ -249,8 +249,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/hiimtmac/swift-tailscale.git",
       "state" : {
-        "branch" : "main",
-        "revision" : "37a3df3f9faac19d3a4c2372c371c67a7ec6f4d0"
+        "revision" : "294c4e1b29673cb42595c121ade928d152045d68",
+        "version" : "0.1.0"
       }
     },
     {
@@ -258,8 +258,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/hiimtmac/swift-tailscale-async-http-client.git",
       "state" : {
-        "branch" : "main",
-        "revision" : "07973f077f64bf0a822432a26c3fa850fd5485fb"
+        "revision" : "453448afc24b2bfa9cdfd5a30aa2222c1a5c3a82",
+        "version" : "0.1.0"
       }
     },
     {
@@ -267,8 +267,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/hiimtmac/swift-tailscale-service-lifecycle.git",
       "state" : {
-        "branch" : "main",
-        "revision" : "03de66d4d838a468b35fd78a72b09611412a1ee2"
+        "revision" : "e1168e2fcbeade1559a1d556f4a79016ec1447f5",
+        "version" : "0.1.0"
       }
     }
   ],

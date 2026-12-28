@@ -11,6 +11,9 @@ extension TailscaleNode {
 		case .machineApprovalRequired:
 			logger.warning("Waiting for a tailnet administrator to approve this device")
 			for try await state in stateUpdates() where state.authorization == .authorized { break }
+		case .keyExpired:
+			logger.warning("This device's tailnet key expired; waiting for an administrator to extend it")
+			for try await state in stateUpdates() where state.authorization == .authorized { break }
 		}
 		_ = try await ipv4Address()
 	}

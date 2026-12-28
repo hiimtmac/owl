@@ -36,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -72,7 +73,8 @@ internal fun OwlScreen(
     onQuietChange: (Boolean) -> Unit,
 ) {
     val history by inbox.collectAsStateWithLifecycle(initialValue = emptyList())
-    val selectedItem = history.firstOrNull { it.id == selected }
+    val selectedIndex = history.indexOfFirst { it.id == selected }
+    val selectedItem = history.getOrNull(selectedIndex)
     BackHandler(enabled = selectedItem != null) { onSelect(null) }
     val context = LocalContext.current
     var canNotify by remember {
@@ -81,12 +83,22 @@ internal fun OwlScreen(
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { canNotify = it }
     if (selectedItem != null) {
-        Column(
-            modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(16.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            NotificationDetail(selectedItem, onBack = { onSelect(null) }, onOpenLink = onOpenLink)
+        // Keyed so moving to the previous or next notification starts at the top.
+        key(selectedItem.id) {
+            Column(
+                modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(16.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                NotificationDetail(
+                    selectedItem,
+                    previous = history.getOrNull(selectedIndex - 1)?.id,
+                    next = history.getOrNull(selectedIndex + 1)?.id,
+                    onSelect = onSelect,
+                    onBack = { onSelect(null) },
+                    onOpenLink = onOpenLink,
+                )
+            }
         }
         return
     }

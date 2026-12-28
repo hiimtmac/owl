@@ -2,21 +2,48 @@ package org.owl.app
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import java.time.Instant
 import org.json.JSONObject
 
 @Composable
-internal fun NotificationDetail(item: InboxItem, onBack: () -> Unit, onOpenLink: (String) -> Unit) {
+internal fun NotificationDetail(
+    item: InboxItem,
+    previous: String?,
+    next: String?,
+    onSelect: (String) -> Unit,
+    onBack: () -> Unit,
+    onOpenLink: (String) -> Unit,
+) {
     val context = LocalContext.current
     val payload = JSONObject(item.payload)
     val metadata = payload.getJSONObject("owl")
     val alert = item.alert()
-    Button(onClick = onBack) { Text("Back to inbox") }
+    // Previous and next follow the inbox order, newest first, like Mail's arrows.
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Button(onClick = onBack) { Text("Back to inbox") }
+        Spacer(Modifier.weight(1f))
+        IconButton(onClick = { previous?.let(onSelect) }, enabled = previous != null) {
+            Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Newer notification")
+        }
+        IconButton(onClick = { next?.let(onSelect) }, enabled = next != null) {
+            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Older notification")
+        }
+    }
     Text(alert.optString("title").ifEmpty { "Owl notification" }, style = MaterialTheme.typography.headlineSmall)
     alert.optString("subtitle").takeIf { it.isNotEmpty() }?.let { Text(it) }
     alert.optString("body").takeIf { it.isNotEmpty() }?.let { Text(it) }

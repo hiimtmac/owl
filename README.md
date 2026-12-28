@@ -310,7 +310,7 @@ Explicit content that doesn't fit is rejected with its size. Hook messages are t
 
 ### Distribute the CLI
 
-The release commands follow [Packaging Swift Executables](https://blog.hiimtmac.com/posts/packaging-swift-executables/). Run from `cli`. The macOS command requires macOS with Xcode. The Linux command builds in Docker ([`cli/docker/Dockerfile`](cli/docker/Dockerfile)), so it needs only Docker and a `.netrc` with read access to the private `swift-tailscale*` repositories: Swift 6.4.3 and the matching Static Linux SDK are in the image, and both architectures cross-compile natively on any host.
+The release commands follow [Packaging Swift Executables](https://blog.hiimtmac.com/posts/packaging-swift-executables/). Run from `cli`. The macOS command requires macOS with Xcode. The Linux command builds in Docker ([`cli/docker/Dockerfile`](cli/docker/Dockerfile)), so it needs only Docker and a `.netrc` with read access to the private `swift-tailscale*` repositories: Swift 6.4.4 and the matching Static Linux SDK are in the image, and both architectures cross-compile natively on any host.
 
 ```sh
 make linux VERSION=1.0.0

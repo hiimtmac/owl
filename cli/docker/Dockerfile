@@ -5,11 +5,11 @@
 # Both architectures cross-compile with the Static Linux SDK (musl), so the build runs natively on
 # any host and the binaries run on any Linux distribution.
 
-ARG SWIFT_VERSION=6.4.3
+ARG SWIFT_VERSION=6.4.4
 
 FROM swift:${SWIFT_VERSION}-noble AS build
 ARG SWIFT_VERSION
-ARG SWIFT_STATIC_SDK_CHECKSUM=529e6982974de78793c8348c1459105a772f54b464a51edf074e5b9c4bfe7c73
+ARG SWIFT_STATIC_SDK_CHECKSUM=3360d7f1266fa76c74dd5ab91faab000486d536b3fcebea7166e36580c398e2c
 # The SDK must match the compiler exactly.
 RUN swift sdk install \
 	"https://download.swift.org/swift-${SWIFT_VERSION}-release/static-sdk/swift-${SWIFT_VERSION}-RELEASE/swift-${SWIFT_VERSION}-RELEASE_static-linux-0.1.0.artifactbundle.tar.gz" \

@@ -10,6 +10,7 @@ package enum CLIFailure: Error, CustomStringConvertible, Sendable, Equatable {
 	case throttled(retryAfter: Duration?)
 	case loginTimedOut
 	case machineApprovalRequired
+	case keyExpired
 	case busy
 	case timedOut
 	case unreachable(String)
@@ -25,7 +26,7 @@ package enum CLIFailure: Error, CustomStringConvertible, Sendable, Equatable {
 	/// worth retrying later.
 	package var exitCode: Int32 {
 		switch self {
-		case .notLoggedIn, .noServer, .invalidServer, .machineApprovalRequired, .emptyMessage: 2
+		case .notLoggedIn, .noServer, .invalidServer, .machineApprovalRequired, .keyExpired, .emptyMessage: 2
 		case .rejected, .invalidPayload, .accountChanged: 3
 		case .loginTimedOut, .busy, .timedOut, .unreachable, .serverError, .invalidResponse, .sessionEnded, .throttled:
 			4
@@ -41,6 +42,7 @@ package enum CLIFailure: Error, CustomStringConvertible, Sendable, Equatable {
 		case .throttled: "The server is busy; retry later."
 		case .loginTimedOut: "Login was not completed in time."
 		case .machineApprovalRequired: "A tailnet administrator must approve this device before it can reach Owl."
+		case .keyExpired: "This machine's tailnet key expired. Run `owl login`."
 		case .busy: "Another owl command is using this machine's identity; try again."
 		case .timedOut: "Owl did not answer in time."
 		case .unreachable(let server):

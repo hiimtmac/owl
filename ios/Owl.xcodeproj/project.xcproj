@@ -18,11 +18,14 @@
       "kind": "remote",
       "repository": "https://github.com/hiimtmac/swift-tailscale.git",
       "version": {
-        "branch": "main",
+        "up-to-next-minor-version": "0.1.0",
       },
     }, {
       "kind": "local",
       "path": "History",
+    }, {
+      "kind": "local",
+      "path": "Markdown",
     },
   ],
   "files": [
@@ -111,6 +114,10 @@
         {
           "package": "History",
           "product-name": "OwlHistory",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "Markdown",
+          "product-name": "OwlMarkdown",
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "package": "shared",
@@ -260,6 +267,7 @@
     "SDKROOT": "iphoneos",
     "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
     "SWIFT_COMPILATION_MODE[config=Release]": "wholemodule",
+    "SWIFT_OPTIMIZATION_LEVEL[config=Debug]": "-Onone",
     "SWIFT_VERSION": "6.0",
   },
   "last-upgrade": "27.2",

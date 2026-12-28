@@ -1,5 +1,5 @@
 {
-  "originHash" : "61d1ccf687841d728f92ee741d8ab55ac2ea3f74cae8be75bcac9ff57a364770",
+  "originHash" : "903dd8b2ef56ad96cb53d913fe277bb712d07871b496599411b809f99dd01253",
   "pins" : [
     {
       "identity" : "apnswift",
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/hummingbird-project/hummingbird.git",
       "state" : {
-        "revision" : "aa61ccf3fe6e6c012823a0c08a45d79855a26ee0",
-        "version" : "2.29.0"
+        "revision" : "036fe3db752b5b48fa207b36f7834d27275605db",
+        "version" : "2.30.0"
       }
     },
     {
@@ -87,8 +87,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-certificates.git",
       "state" : {
-        "revision" : "64101f4859486cba9480e325a1faeac9343a1300",
-        "version" : "1.22.0"
+        "revision" : "a102c24bf341dccda049ee9123036bd6331c30c4",
+        "version" : "1.23.1"
       }
     },
     {
@@ -222,8 +222,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/hiimtmac/swift-serialization.git",
       "state" : {
-        "revision" : "21eebe8f98f294195d1cb7e183b49679a2702ae0",
-        "version" : "0.1.4"
+        "revision" : "347f4ffe7c3e7626bac8c6420b61c0a73bc0dd98",
+        "version" : "0.1.8"
       }
     },
     {
@@ -267,8 +267,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/hiimtmac/swift-tailscale.git",
       "state" : {
-        "branch" : "main",
-        "revision" : "37a3df3f9faac19d3a4c2372c371c67a7ec6f4d0"
+        "revision" : "294c4e1b29673cb42595c121ade928d152045d68",
+        "version" : "0.1.0"
       }
     },
     {
@@ -276,8 +276,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/hiimtmac/swift-tailscale-hummingbird.git",
       "state" : {
-        "branch" : "main",
-        "revision" : "e15acbd56badec78180a1669f8c34418c74a06ef"
+        "revision" : "96177cf25648d968ee0af00b010667736c8610b4",
+        "version" : "0.1.0"
       }
     },
     {
@@ -285,8 +285,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/hiimtmac/swift-tailscale-service-lifecycle.git",
       "state" : {
-        "branch" : "main",
-        "revision" : "03de66d4d838a468b35fd78a72b09611412a1ee2"
+        "revision" : "e1168e2fcbeade1559a1d556f4a79016ec1447f5",
+        "version" : "0.1.0"
       }
     }
   ],

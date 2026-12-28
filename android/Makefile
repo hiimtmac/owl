@@ -13,7 +13,7 @@ SWIFT ?= $(HOME)/.swiftly/bin/swift
 SWIFT_VERSION := $(shell cat Native/.swift-version)
 SWIFT_SDK := swift-$(SWIFT_VERSION)-RELEASE_android
 SWIFT_SDK_URL := https://download.swift.org/swift-$(SWIFT_VERSION)-release/android-sdk/swift-$(SWIFT_VERSION)-RELEASE/$(SWIFT_SDK).artifactbundle.tar.gz
-SWIFT_SDK_CHECKSUM := a78839edf4ec161e03b9f1e22a0ef94e565ece3f3ce5c03e3c79246c6b71f0a9
+SWIFT_SDK_CHECKSUM := 02cbb6152920de71709c135d21e4b6797ee136825f834ed68396246f4a20f770
 SWIFT_SDKS ?= $(HOME)/Library/org.swift.swiftpm/swift-sdks
 SDK_BUNDLE := $(SWIFT_SDKS)/$(SWIFT_SDK).artifactbundle/swift-android
 NDK_VERSION := $(shell sed -n 's/^owl.ndkVersion=//p' gradle.properties)

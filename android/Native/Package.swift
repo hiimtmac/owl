@@ -20,7 +20,7 @@ let package = Package(
 	platforms: [.macOS(.v26)],
 	products: [.library(name: "OwlJNI", type: .dynamic, targets: ["OwlJNI"])],
 	dependencies: [
-		.package(url: "https://github.com/hiimtmac/swift-tailscale.git", branch: "main"),
+		.package(url: "https://github.com/hiimtmac/swift-tailscale.git", .upToNextMinor(from: "0.1.0")),
 		// The Java half (SwiftKitCore) is built from this same checkout, so both halves match.
 		.package(url: "https://github.com/swiftlang/swift-java.git", from: "0.7.0"),
 	],

@@ -102,6 +102,31 @@ public struct HistoryEntry: Sendable, Equatable, Identifiable {
 	/// When this device saved it.
 	public var receivedAt: Date
 	public var source: Source
+
+	/// For previews and tests; the store makes entries from what it saved.
+	public init(
+		id: String,
+		title: String? = nil,
+		subtitle: String? = nil,
+		body: String? = nil,
+		url: String? = nil,
+		origin: NotificationOrigin? = nil,
+		ssh: SSHContext? = nil,
+		sentAt: Date,
+		receivedAt: Date,
+		source: Source
+	) {
+		self.id = id
+		self.title = title
+		self.subtitle = subtitle
+		self.body = body
+		self.url = url
+		self.origin = origin
+		self.ssh = ssh
+		self.sentAt = sentAt
+		self.receivedAt = receivedAt
+		self.source = source
+	}
 }
 
 /// How much history a device keeps.

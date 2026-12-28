@@ -31,7 +31,7 @@ The server field on the page starts with `server` and can be edited before signi
 
 ## Build
 
-Everything builds in Docker from [`deploy/Dockerfile`](deploy/Dockerfile): Swift 6.4.3 with the matching Wasm SDK (from swift.org, checksum-pinned) and Node.
+Everything builds in Docker from [`deploy/Dockerfile`](deploy/Dockerfile): Swift 6.4.4 with the matching Wasm SDK (from swift.org, checksum-pinned) and Node.
 
 ```sh
 cd wasm

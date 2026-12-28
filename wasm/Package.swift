@@ -6,7 +6,7 @@ import PackageDescription
 let package = Package(
 	name: "OwlWeb",
 	dependencies: [
-		.package(url: "https://github.com/hiimtmac/swift-tailscale.git", branch: "main"),
+		.package(url: "https://github.com/hiimtmac/swift-tailscale.git", .upToNextMinor(from: "0.1.0")),
 		.package(url: "https://github.com/hiimtmac/swift-tailscale-browser.git", branch: "main"),
 		.package(name: "OwlKit", path: "../shared"),
 		.package(url: "https://github.com/apple/swift-nio.git", from: "2.106.0"),

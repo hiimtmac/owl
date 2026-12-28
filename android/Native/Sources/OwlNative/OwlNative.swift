@@ -86,6 +86,9 @@ private func runNode(stateDirectory: String) async throws {
 					status.withLock { $0 = Status(state: "login", url: url) }
 				case .machineApprovalRequired:
 					status.withLock { $0 = Status(state: "approval") }
+				case .keyExpired:
+					// A restarted node registers a new key, so fail and let the next start sign in again.
+					throw SessionError.keyExpired
 				case .authorized:
 					_ = try await node.ipv4Address()
 					let endpoint = try await proxy.endpoint
@@ -107,7 +110,7 @@ private func runNode(stateDirectory: String) async throws {
 	}
 }
 
-private enum SessionError: Error { case running }
+private enum SessionError: Error { case running, keyExpired }
 
 /// Records the latest failure's full description next to the node identity. The file
 /// never crosses JNI; sign-out deletes it with the rest of the state directory.

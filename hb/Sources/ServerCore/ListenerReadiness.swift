@@ -12,7 +12,8 @@ actor ListenerReadiness {
 	}
 
 	func didBind() {
-		precondition(remaining > 0)
+		// The tailnet server reports each endpoint again when a node restart rebinds it.
+		guard remaining > 0 else { return }
 		remaining -= 1
 		if remaining == 0 { readiness.serving(true) }
 	}

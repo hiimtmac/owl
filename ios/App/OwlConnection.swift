@@ -100,6 +100,8 @@ struct OwlConnection: Sendable {
 				guard let url = URL(string: url) else { throw ConnectionFailure.invalidLoginURL }
 				await events(.loginRequired(url))
 			case .machineApprovalRequired: await events(.awaitingApproval)
+			// A restarted node registers a new key, so fail and let the next start sign in again.
+			case .keyExpired: throw ConnectionFailure.keyExpired
 			case nil: continue
 			}
 		}
@@ -111,12 +113,14 @@ enum ConnectionFailure: Error, CustomStringConvertible {
 	case invalidServer
 	case sessionEnded
 	case invalidLoginURL
+	case keyExpired
 
 	var description: String {
 		switch self {
 		case .sessionEnded: "The Owl connection stopped unexpectedly."
 		case .invalidServer: "The server URL has no host."
 		case .invalidLoginURL: "Control sent an invalid login URL."
+		case .keyExpired: "This device's tailnet key expired. Reopen Owl to sign in again."
 		}
 	}
 }

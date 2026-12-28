@@ -24,9 +24,9 @@ let package = Package(
 		.executable(name: "owl", targets: ["owl"])
 	],
 	dependencies: [
-		.package(url: "https://github.com/hiimtmac/swift-tailscale.git", branch: "main"),
-		.package(url: "https://github.com/hiimtmac/swift-tailscale-async-http-client.git", branch: "main"),
-		.package(url: "https://github.com/hiimtmac/swift-tailscale-service-lifecycle.git", branch: "main"),
+		.package(url: "https://github.com/hiimtmac/swift-tailscale.git", .upToNextMinor(from: "0.1.0")),
+		.package(url: "https://github.com/hiimtmac/swift-tailscale-async-http-client.git", .upToNextMinor(from: "0.1.0")),
+		.package(url: "https://github.com/hiimtmac/swift-tailscale-service-lifecycle.git", .upToNextMinor(from: "0.1.0")),
 		.package(name: "OwlKit", path: "../shared"),
 		.package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.2"),
 		.package(url: "https://github.com/swift-server/async-http-client.git", from: "1.37.0"),
