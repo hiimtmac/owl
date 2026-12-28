@@ -174,6 +174,7 @@
         },
       ],
       "build-settings": {
+        "CLANG_ENABLE_OBJC_WEAK": "YES",
         "CODE_SIGN_ENTITLEMENTS": "NotificationService/NotificationService.entitlements",
         "CODE_SIGN_STYLE": "Automatic",
         "GENERATE_INFOPLIST_FILE": "YES",
@@ -211,13 +212,18 @@
         },
       ],
       "build-settings": {
+        "CLANG_ENABLE_OBJC_WEAK": "YES",
         "CODE_SIGN_ENTITLEMENTS": "NotificationContent/NotificationContent.entitlements",
         "CODE_SIGN_STYLE": "Automatic",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_FILE": "NotificationContent/Info.plist",
         "INFOPLIST_KEY_CFBundleDisplayName": "Owl Notification Content",
-        "OTHER_LDFLAGS": "$(inherited) -framework UserNotificationsUI",
         "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
+        "OTHER_LDFLAGS": [
+          "$(inherited)",
+          "-framework",
+          "UserNotificationsUI",
+        ],
         "OTHER_SWIFT_FLAGS": "$(inherited) -strict-memory-safety -enable-experimental-feature Lifetimes -enable-upcoming-feature ExistentialAny -enable-upcoming-feature InternalImportsByDefault -enable-upcoming-feature MemberImportVisibility -enable-upcoming-feature ImmutableWeakCaptures -enable-upcoming-feature NonisolatedNonsendingByDefault -enable-upcoming-feature InferIsolatedConformances",
         "PRODUCT_BUNDLE_IDENTIFIER": "$(OWL_BUNDLE_IDENTIFIER).NotificationContent",
         "PRODUCT_NAME": "$(TARGET_NAME)",
@@ -251,6 +257,7 @@
     "CLANG_WARN_UNREACHABLE_CODE": "YES",
     "CLANG_WARN__DUPLICATE_METHOD_MATCH": "YES",
     "CURRENT_PROJECT_VERSION": "1",
+    "DEVELOPMENT_TEAM": "K45M3VZ7RG",
     "ENABLE_STRICT_OBJC_MSGSEND": "YES",
     "ENABLE_TESTABILITY[config=Debug]": "YES",
     "ENABLE_USER_SCRIPT_SANDBOXING": "YES",
@@ -270,5 +277,5 @@
     "SWIFT_OPTIMIZATION_LEVEL[config=Debug]": "-Onone",
     "SWIFT_VERSION": "6.0",
   },
-  "last-upgrade": "27.2",
+  "last-upgrade": "27.3",
 }
